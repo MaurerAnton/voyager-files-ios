@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: Voyager
+options:
+  bundleIdPrefix: com.maureranton
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_TESTABILITY: YES
+    GENERATE_INFOPLIST_FILE: NO
+targets:
+  VoyagerCore:
+    type: library.static
+    platform: iOS
+    sources:
+      - path: Sources/VoyagerCore
+    settings:
+      base:
+        PRODUCT_MODULE_NAME: VoyagerCore
+        DEFINES_MODULE: YES
+
+  Voyager:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/VoyagerApp
+      - path: Resources
+        optional: true
+    dependencies:
+      - target: VoyagerCore
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: Voyager
+        CFBundleShortVersionString: "1.17.0"
+        CFBundleVersion: "27"
+        LSRequiresIPhoneOS: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIFileSharingEnabled: true
+        NSLocalNetworkUsageDescription: "Voyager connects to your local network to browse files on SFTP, FTP, SMB, and WebDAV servers."
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.maureranton.voyagerfiles
+        PRODUCT_NAME: Voyager
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Config/Info.plist
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+
+  VoyagerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/VoyagerTests
+    dependencies:
+      - target: VoyagerCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.maureranton.voyagerfiles.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  VoyagerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests/VoyagerUITests
+    dependencies:
+      - target: Voyager
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.maureranton.voyagerfiles.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Voyager
+
+schemes:
+  Voyager:
+    build:
+      targets:
+        VoyagerCore: all
+        Voyager: all
+        VoyagerTests: [test]
+        VoyagerUITests: [test]
+    test:
+      gatherCoverageData: true
+      targets:
+        - name: VoyagerTests
+        - name: VoyagerUITests

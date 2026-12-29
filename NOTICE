@@ -1,0 +1,24 @@
+Voyager Files for iOS
+Copyright (C) 2026 Anton Maurer and Voyager iOS contributors
+
+This iOS application is a native Swift and SwiftUI port of Voyager Files (Android),
+originally developed by Alan Huang and Voyager contributors.
+
+Upstream project:
+  Repository: https://github.com/AlanHuang99/Voyager
+  Commit:     5b08bda
+  License:    GNU General Public License v3.0 only (GPL-3.0-only)
+  Copyright:  Alan Huang and Voyager contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.

@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tidy:
+    name: Hygiene, SPDX, English-only & LOC parity
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run repository hygiene and stub checks
+        run: python3 tools/tidy.py --spdx GPL-3.0-only --upstream-loc 25076 --min-ratio 0.65
+
+  ios-build-and-test:
+    name: iOS Simulator Tests & Release arm64 Unsigned IPA
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          fi
+          xcodegen --version
+          xcodebuild -version
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Select available iPhone Simulator
+        run: |
+          set -euo pipefail
+          SIM_ID="$(xcrun simctl list devices available -j | python3 -c 'import json, sys; data = json.load(sys.stdin); cands = [(rt, d["name"], d["udid"]) for rt, devs in data.get("devices", {}).items() if "iOS" in rt for d in devs if d.get("isAvailable") and "iPhone" in d.get("name", "")]; cands.sort(reverse=True); assert cands, "No iPhone simulator available"; print(cands[0][2])')"
+          echo "Selected Simulator UDID: $SIM_ID"
+          echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$SIM_ID" || true
+      - name: Run Unit, Integration, and UI Tests with Coverage
+        run: |
+          set -euo pipefail
+          rm -rf build-test/TestResults.xcresult
+          mkdir -p build-test
+          xcodebuild test \
+            -project Voyager.xcodeproj \
+            -scheme Voyager \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -resultBundlePath build-test/TestResults.xcresult \
+            -enableCodeCoverage YES \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee build-test/xcodebuild.log
+      - name: Print Code Coverage Report
+        if: always()
+        run: |
+          if [ -d build-test/TestResults.xcresult ]; then
+            xcrun xccov view --report --only-targets build-test/TestResults.xcresult || true
+          fi
+      - name: Build Release arm64 iOS binary
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project Voyager.xcodeproj \
+            -scheme Voyager \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build-ios/Release-iphoneos"
+      - name: Verify Mach-O slice, minOS, dylib links & package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_BUNDLE="$PWD/build-ios/Release-iphoneos/Voyager.app"
+          BIN="$APP_BUNDLE/Voyager"
+          if [ ! -f "$BIN" ]; then
+            echo "::error::missing compiled executable at $BIN"
+            exit 1
+          fi
+          lipo -info "$BIN"
+          lipo -info "$BIN" | grep -q "arm64"
+          otool -l "$BIN" | grep -A4 LC_BUILD_VERSION
+          otool -L "$BIN"
+          if otool -L "$BIN" | tail -n +2 | grep -E '/opt/homebrew|/usr/local'; then
+            echo "::error::executable links a non-system dynamic library"
+            exit 1
+          fi
+          SHORT_SHA="$(git rev-parse --short=12 HEAD)"
+          IPA_NAME="voyager-files-ios-${SHORT_SHA}-ios-arm64-unsigned.ipa"
+          STAGE="$PWD/build-ios/stage"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/Payload"
+          cp -R "$APP_BUNDLE" "$STAGE/Payload/"
+          cp LICENSE "$STAGE/Payload/Voyager.app/LICENSE"
+          cp NOTICE "$STAGE/Payload/Voyager.app/NOTICE"
+          IPA_OUT="$PWD/build-ios/$IPA_NAME"
+          (cd "$STAGE" && zip -qry "$IPA_OUT" Payload)
+          ls -lh "$IPA_OUT"
+          unzip -l "$IPA_OUT" | head -40
+      - name: Upload Unsigned arm64 IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: voyager-files-ios-ios-arm64-unsigned
+          path: build-ios/voyager-files-ios-*-ios-arm64-unsigned.ipa
+          if-no-files-found: error
