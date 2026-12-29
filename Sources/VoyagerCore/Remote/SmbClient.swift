@@ -468,7 +468,7 @@ public enum Smb2WireCodec {
     }
 
     public static func buildTreeConnectBody(uncPath: String) -> Data {
-        let pathBytes = utf16LE(pathBytes: uncPath)
+        let pathBytes = Data(pathUTF16LE: uncPath)
         var body = Data()
         body.appendUInt16LE(9) // StructureSize
         body.appendUInt16LE(0) // Reserved/Flags
@@ -486,7 +486,7 @@ public enum Smb2WireCodec {
     }
 
     public static func buildCreateBody(fileName: String, desiredAccess: UInt32 = 0x0012019F, disposition: UInt32 = 1, options: UInt32 = 0, attributes: UInt32 = 0) -> Data {
-        let nameBytes = utf16LE(pathBytes: fileName.trimmingCharacters(in: CharacterSet(charactersIn: "\\/")))
+        let nameBytes = Data(pathUTF16LE: fileName.trimmingCharacters(in: CharacterSet(charactersIn: "\\/")))
         var body = Data()
         body.appendUInt16LE(57) // StructureSize
         body.appendUInt8(0) // SecurityFlags
@@ -632,7 +632,7 @@ public enum Smb2WireCodec {
     }
 
     public static func buildSetInfoRenameBody(fileId: Data, newName: String) -> Data {
-        let nameUTF16 = utf16LE(newName)
+        let nameUTF16 = Data(pathUTF16LE: newName)
         var info = Data()
         info.appendUInt8(0) // ReplaceIfExists
         info.append(Data(repeating: 0, count: 7)) // Reserved
@@ -698,15 +698,6 @@ public enum Smb2WireCodec {
 
     private static func dateFromFiletime(eof: UInt64, fallback: Date) -> Date {
         fallback
-    }
-
-    private static func utf16LE(pathBytes string: String) -> Data {
-        var data = Data()
-        for codeUnit in string.utf16 {
-            data.append(UInt8(codeUnit & 0xFF))
-            data.append(UInt8((codeUnit >> 8) & 0xFF))
-        }
-        return data
     }
 }
 
@@ -1187,7 +1178,7 @@ private extension Data {
         self = result
     }
 
-    init(utf16LE pathBytes string: String) {
+    init(pathUTF16LE string: String) {
         var result = Data()
         for unit in string.utf16 {
             result.append(UInt8(unit & 0xFF))

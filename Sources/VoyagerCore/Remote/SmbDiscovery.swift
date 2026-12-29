@@ -2,7 +2,6 @@
 
 import Foundation
 import Network
-import VoyagerCore
 
 public enum NetBiosPacketBuilder {
     public static func buildNodeStatusQuery(transactionId: UInt16 = 0x564F) -> Data {
