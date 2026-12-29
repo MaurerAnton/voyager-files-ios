@@ -36,8 +36,10 @@ final class LocalStorageAndTrashTests: XCTestCase {
 
         let renamed = try await provider.rename(oldPath: file.path, newName: "renamed.txt")
         XCTAssertEqual(renamed.name, "renamed.txt")
-        XCTAssertTrue(try await provider.exists(path: renamed.path))
-        XCTAssertFalse(try await provider.exists(path: file.path))
+        let existsRenamed = try await provider.exists(path: renamed.path)
+        let existsOld = try await provider.exists(path: file.path)
+        XCTAssertTrue(existsRenamed)
+        XCTAssertFalse(existsOld)
 
         let copyTarget = PathUtilities.join(tempDir.path, "WorkCopy")
         try await provider.copy(sourcePath: folder.path, destPath: copyTarget)
@@ -46,11 +48,14 @@ final class LocalStorageAndTrashTests: XCTestCase {
 
         let moveTarget = PathUtilities.join(tempDir.path, "WorkMoved")
         try await provider.move(sourcePath: copyTarget, destPath: moveTarget)
-        XCTAssertFalse(try await provider.exists(path: copyTarget))
-        XCTAssertTrue(try await provider.exists(path: moveTarget))
+        let existsCopyAfterMove = try await provider.exists(path: copyTarget)
+        let existsMoved = try await provider.exists(path: moveTarget)
+        XCTAssertFalse(existsCopyAfterMove)
+        XCTAssertTrue(existsMoved)
 
         try await provider.delete(path: moveTarget)
-        XCTAssertFalse(try await provider.exists(path: moveTarget))
+        let existsAfterDelete = try await provider.exists(path: moveTarget)
+        XCTAssertFalse(existsAfterDelete)
 
         let parent = provider.getParentPath(path: folder.path)
         XCTAssertEqual(parent, tempDir.path)
@@ -171,10 +176,12 @@ final class LocalStorageAndTrashTests: XCTestCase {
             try Data("x".utf8).write(to: url)
             _ = try await trash.moveToTrash(path: url.path)
         }
-        XCTAssertEqual(await trash.listEntries().count, 3)
+        let beforeEmpty = await trash.listEntries().count
+        XCTAssertEqual(beforeEmpty, 3)
         let removed = try await trash.empty()
         XCTAssertEqual(removed, 3)
-        XCTAssertTrue(await trash.listEntries().isEmpty)
+        let afterEmpty = await trash.listEntries().isEmpty
+        XCTAssertTrue(afterEmpty)
     }
 
     func testPreferencesManagerRoundTrip() {

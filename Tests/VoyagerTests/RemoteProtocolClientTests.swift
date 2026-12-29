@@ -411,7 +411,8 @@ final class RemoteProtocolClientTests: XCTestCase {
 
         let info = try await provider.getFileInfo(path: "/notes.txt")
         XCTAssertEqual(info.size, 17)
-        XCTAssertEqual(try await provider.exists(path: "/missing"), false)
+        let missingExists = try await provider.exists(path: "/missing")
+        XCTAssertFalse(missingExists)
 
         let data = try await provider.readData(path: "/notes.txt")
         XCTAssertEqual(data, fileBytes)

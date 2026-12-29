@@ -176,8 +176,10 @@ final class ArchiveAndDuplicatesTests: XCTestCase {
         }
         XCTAssertEqual(result.removed, selected)
         XCTAssertTrue(result.failures.isEmpty)
-        XCTAssertFalse(try await provider.exists(path: f1.path))
-        XCTAssertTrue(try await provider.exists(path: f2.path))
+        let existsF1 = try await provider.exists(path: f1.path)
+        let existsF2 = try await provider.exists(path: f2.path)
+        XCTAssertFalse(existsF1)
+        XCTAssertTrue(existsF2)
     }
 
     func testIntegrityManifestAndDirectoryComparison() async throws {
