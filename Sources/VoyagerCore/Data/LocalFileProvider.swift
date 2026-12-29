@@ -45,7 +45,6 @@ public final class LocalFileProvider: FileProvider, @unchecked Sendable {
                 .isSymbolicLinkKey,
                 .volumeIdentifierKey,
                 .fileResourceIdentifierKey,
-                .posixPermissionsKey,
             ]
             let contents = try fileManager.contentsOfDirectory(
                 at: url,

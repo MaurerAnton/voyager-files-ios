@@ -129,7 +129,7 @@ public final class DuplicateScanner: @unchecked Sendable {
             throw FileProviderError.permissionDenied("The selected folder is no longer readable.")
         }
         let canonicalRoot = (root.path as NSString).resolvingSymlinksInPath
-        if canonicalRoot.split(separator: "/").contains(LocalTrashManager.trashDirectoryName) {
+        if canonicalRoot.split(separator: "/").contains(where: { $0 == LocalTrashManager.trashDirectoryName }) {
             throw FileProviderError.invalidPath("Restore files from Trash before scanning them.")
         }
         let exclusions = excludedDirectoryKeywords.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }

@@ -37,8 +37,8 @@ public final class TransferOperationController: @unchecked Sendable {
         label: UiText,
         cancellable: Bool = true,
         onFailure: ((Error) -> Void)? = nil,
-        onFinished: (() -> Void)? = nil,
-        block: @escaping (TransferCancellation) async throws -> Void
+        block: @escaping (TransferCancellation) async throws -> Void,
+        onFinished: (() -> Void)? = nil
     ) -> Bool {
         lock.lock()
         if stateValue.isRunning {

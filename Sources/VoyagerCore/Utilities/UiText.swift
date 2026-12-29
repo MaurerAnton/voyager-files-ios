@@ -11,8 +11,16 @@ public enum UiText: Equatable, Hashable, Sendable {
         .resource(key: key, args: [])
     }
 
+    public static func resource(_ key: String, args: [String]) -> UiText {
+        .resource(key: key, args: args)
+    }
+
     public static func plural(_ key: String, quantity: Int) -> UiText {
         .plural(key: key, quantity: quantity, args: [])
+    }
+
+    public static func plural(_ key: String, quantity: Int, args: [String]) -> UiText {
+        .plural(key: key, quantity: quantity, args: args)
     }
 
     public var resolved: String {

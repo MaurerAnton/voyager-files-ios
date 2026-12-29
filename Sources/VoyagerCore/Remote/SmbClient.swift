@@ -301,7 +301,21 @@ public enum NtlmV2Client {
     }
 
     private static func hmacMD5(key: Data, data: Data) -> Data {
-        Data(Insecure.HMAC<Insecure.MD5>.authenticationCode(for: data, using: SymmetricKey(data: key)))
+        var k = key
+        if k.count > 64 {
+            k = Data(Insecure.MD5.hash(data: k))
+        }
+        if k.count < 64 {
+            k.append(Data(repeating: 0, count: 64 - k.count))
+        }
+        var ipad = Data(repeating: 0x36, count: 64)
+        var opad = Data(repeating: 0x5c, count: 64)
+        for i in 0..<64 {
+            ipad[i] ^= k[i]
+            opad[i] ^= k[i]
+        }
+        let inner = Data(Insecure.MD5.hash(data: ipad + data))
+        return Data(Insecure.MD5.hash(data: opad + inner))
     }
 }
 
@@ -546,7 +560,7 @@ public enum Smb2WireCodec {
     }
 
     public static func buildQueryDirectoryBody(fileId: Data, pattern: String = "*", infoClass: UInt8 = 0x25) -> Data {
-        let patternBytes = utf16LE(pattern)
+        let patternBytes = Data(pathUTF16LE: pattern)
         var body = Data()
         body.appendUInt16LE(33) // StructureSize
         body.appendUInt8(infoClass)
@@ -681,7 +695,7 @@ public enum Smb2WireCodec {
             guard nameStart + fileNameLength <= buffer.count else { break }
             let nameBytes = buffer.subdata(in: nameStart..<(nameStart + fileNameLength))
             if let name = String(data: nameBytes, encoding: .utf16LittleEndian), name != "." && name != ".." {
-                let eofSize = Int64(bitPattern: eof)
+                let eofSize = Int64(eof)
                 let isDir = (fileAttrs & 0x10) != 0
                 entries.append(DirectoryEntry(
                     name: name,
@@ -1185,6 +1199,10 @@ private extension Data {
             result.append(UInt8((unit >> 8) & 0xFF))
         }
         self = result
+    }
+
+    mutating func appendUInt8(_ value: UInt8) {
+        append(value)
     }
 
     mutating func appendUInt16LE(_ value: UInt16) {

@@ -678,9 +678,11 @@ public enum ArchiveService {
             phase: .writing,
             completedEntries: extractedEntries,
             totalEntries: totalEntries,
+            processedBytes: 0,
+            totalBytes: nil,
+            isComplete: true,
             skippedEntries: notExtracted.count,
-            renamedEntries: renamed.count,
-            isComplete: true
+            renamedEntries: renamed.count
         ))
         return report
     }
@@ -1102,7 +1104,7 @@ public enum LZ4FrameCodec {
             let key = hash4(bytes, pos)
             let candidate = hashTable[key]
             hashTable[key] = pos
-            if let candidate, candidate >= 0, pos - candidate <= 65535,
+            if candidate >= 0, pos - candidate <= 65535,
                bytes[candidate] == bytes[pos],
                bytes[candidate + 1] == bytes[pos + 1],
                bytes[candidate + 2] == bytes[pos + 2],

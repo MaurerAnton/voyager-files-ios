@@ -72,9 +72,9 @@ public final class FileBrowserViewModel: ObservableObject {
         let viewMode = preferences.viewMode()
         self.browseState = BrowseState(
             currentPath: startPath,
-            showHidden: showHidden,
             sortBy: sortBy,
             sortOrder: sortOrder,
+            showHidden: showHidden,
             viewMode: viewMode,
             source: .local
         )
@@ -463,7 +463,8 @@ public final class FileBrowserViewModel: ObservableObject {
             var completed = 0
             for item in items {
                 try cancellation.throwIfCancelled()
-                if await provider.isDescendantPath(ancestor: item.path, path: destinationDir) && item.isDirectory {
+                let isDescendant = await provider.isDescendantPath(ancestor: item.path, path: destinationDir)
+                if isDescendant && item.isDirectory {
                     throw FileProviderError.invalidPath("Cannot copy a folder into itself")
                 }
                 let targetPath = PathUtilities.join(destinationDir, item.name)
@@ -515,7 +516,8 @@ public final class FileBrowserViewModel: ObservableObject {
             var completed = 0
             for item in items {
                 try cancellation.throwIfCancelled()
-                if item.isDirectory && await provider.isDescendantPath(ancestor: item.path, path: destinationDir) {
+                let isDescendant = await provider.isDescendantPath(ancestor: item.path, path: destinationDir)
+                if item.isDirectory && isDescendant {
                     throw FileProviderError.invalidPath("Cannot move a folder into itself")
                 }
                 let targetPath = PathUtilities.join(destinationDir, item.name)

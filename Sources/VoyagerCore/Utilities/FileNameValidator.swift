@@ -175,11 +175,11 @@ public enum ArchiveNameValidator {
     public static func ensureExtension(_ name: String, format: ArchiveFormat) -> String {
         let lower = name.lowercased()
         let expected = format.defaultExtension
-        if format == .tarGz && lower.hasSuffix(".tar.gz") { return name }
-        if format == .tbz2 && lower.hasSuffix(".tar.bz2") { return name }
-        if format == .txz && lower.hasSuffix(".tar.xz") { return name }
+        if format == .tarGzip && lower.hasSuffix(".tar.gz") { return name }
+        if format == .tarBzip2 && lower.hasSuffix(".tar.bz2") { return name }
+        if format == .tarXz && lower.hasSuffix(".tar.xz") { return name }
         if format == .tarLz4 && lower.hasSuffix(".tar.lz4") { return name }
-        if format == .tarZst && lower.hasSuffix(".tar.zst") { return name }
+        if format == .tarZstd && lower.hasSuffix(".tar.zst") { return name }
         if lower.hasSuffix("." + expected) { return name }
         return "\(name).\(expected)"
     }

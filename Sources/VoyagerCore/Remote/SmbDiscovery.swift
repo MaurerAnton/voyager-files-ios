@@ -178,3 +178,10 @@ public enum SmbShareURIBuilder {
         ConnectionQuickConnectParser.parse(uri)
     }
 }
+
+private extension Data {
+    mutating func appendUInt16BE(_ value: UInt16) {
+        append(UInt8((value >> 8) & 0xFF))
+        append(UInt8(value & 0xFF))
+    }
+}

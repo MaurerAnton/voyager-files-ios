@@ -219,7 +219,7 @@ public struct AudioToneSpec: Equatable, Codable, Sendable, Identifiable {
     ]
 
     public static func synthesizePCM16WAV(frequencyHz: Double, durationSeconds: Double, sampleRate: Int = 44_100) -> Data {
-        let sampleCount = max(1, Int(sampleRate * durationSeconds))
+        let sampleCount = max(1, Int(Double(sampleRate) * durationSeconds))
         let pcmSize = sampleCount * 2
         var data = Data(capacity: 44 + pcmSize)
         data.append(contentsOf: Array("RIFF".utf8))
