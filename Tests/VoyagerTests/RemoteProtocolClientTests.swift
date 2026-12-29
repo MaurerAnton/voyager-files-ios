@@ -82,25 +82,25 @@ private final class MockSmbTransport: SmbTransport, @unchecked Sendable {
             b.replaceSubrange(4..<6, with: [0x10, 0x02]) // 0x0210
             // maxReadSize at 32 = 65536
             b.replaceSubrange(32..<36, with: [0x00, 0x00, 0x01, 0x00])
-            return (Smb2Header(command: header.command, status: 0, messageId: header.messageId), b)
+            return (Smb2Header(status: 0, command: header.command, messageId: header.messageId), b)
         case Smb2Command.sessionSetup.rawValue:
-            let resp = Smb2Header(command: header.command, status: 0, messageId: header.messageId, sessionId: 0x11223344)
+            let resp = Smb2Header(status: 0, command: header.command, messageId: header.messageId, sessionId: 0x11223344)
             var b = Data(repeating: 0, count: 8)
             b.replaceSubrange(4..<6, with: [0x40, 0x00])
             return (resp, b)
         case Smb2Command.treeConnect.rawValue:
             var b = Data(repeating: 0, count: 16)
             b.replaceSubrange(12..<16, with: [0x01, 0x00, 0x00, 0x00])
-            let resp = Smb2Header(command: header.command, status: 0, messageId: header.messageId, treeId: 77, sessionId: 0x11223344)
+            let resp = Smb2Header(status: 0, command: header.command, messageId: header.messageId, treeId: 77, sessionId: 0x11223344)
             return (resp, b)
         case Smb2Command.create.rawValue:
             var b = Data(repeating: 0, count: 88)
             b.replaceSubrange(48..<56, with: [0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]) // eof 16384
             b.replaceSubrange(64..<66, with: [0xAA, 0xBB])
-            let resp = Smb2Header(command: header.command, status: 0, messageId: header.messageId, treeId: 77, sessionId: 0x11223344)
+            let resp = Smb2Header(status: 0, command: header.command, messageId: header.messageId, treeId: 77, sessionId: 0x11223344)
             return (resp, b)
         default:
-            let resp = Smb2Header(command: header.command, status: 0, messageId: header.messageId, treeId: 77, sessionId: 0x11223344)
+            let resp = Smb2Header(status: 0, command: header.command, messageId: header.messageId, treeId: 77, sessionId: 0x11223344)
             return (resp, Data(repeating: 0, count: 16))
         }
     }
@@ -423,7 +423,7 @@ final class RemoteProtocolClientTests: XCTestCase {
     // MARK: - SMB2 / NTLMv2
 
     func testSmb2HeaderNetBiosNtlmV2AndProvider() async throws {
-        let header = Smb2Header(command: Smb2Command.negotiate.rawValue, messageId: 42, sessionId: 99, treeId: 7)
+        let header = Smb2Header(command: Smb2Command.negotiate.rawValue, messageId: 42, treeId: 7, sessionId: 99)
         let encoded = header.encode()
         let decoded = try Smb2Header.decode(from: encoded + Data([1, 2, 3]))
         XCTAssertEqual(decoded.header.command, Smb2Command.negotiate.rawValue)

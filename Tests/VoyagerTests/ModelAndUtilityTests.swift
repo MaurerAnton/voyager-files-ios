@@ -123,7 +123,7 @@ final class ModelAndUtilityTests: XCTestCase {
 
     func testArchiveNameValidator() {
         XCTAssertEqual(ArchiveNameValidator.validate("backup", format: .zip), .valid("backup.zip"))
-        XCTAssertEqual(ArchiveNameValidator.validate("backup.tar.gz", format: .tarGzipip), .valid("backup.tar.gz"))
+        XCTAssertEqual(ArchiveNameValidator.validate("backup.tar.gz", format: .tarGzip), .valid("backup.tar.gz"))
         XCTAssertEqual(ArchiveNameValidator.validate("photos", format: .tarGzip), .valid("photos.tar.gz"))
         XCTAssertNil(ArchiveNameValidator.validate("   ", format: .zip).validName)
     }
