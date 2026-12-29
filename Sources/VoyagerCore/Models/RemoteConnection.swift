@@ -77,6 +77,7 @@ public struct RemoteConnection: Identifiable, Equatable, Hashable, Codable, Send
         self.id = id
         self.name = name
         self.connectionProtocol = connectionProtocol
+        self.host = host
         let resolvedPort = port ?? connectionProtocol.defaultPort
         self.port = resolvedPort
         self.useTls = useTls ?? (resolvedPort == 443 || connectionProtocol.defaultUseTls)

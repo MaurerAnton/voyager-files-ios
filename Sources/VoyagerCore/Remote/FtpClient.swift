@@ -133,7 +133,7 @@ public enum FtpListParser {
                 let isLink = perms.hasPrefix("l")
                 let size = Int64(tokens[4]) ?? 0
                 let owner = tokens[2]
-                let dateToken = tokens[5]
+                _ = tokens[5]
                 let timeOrYear = tokens[6]
                 let monthIndex = tokens[7]
                 let dayIndex = tokens[8]

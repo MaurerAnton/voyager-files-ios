@@ -23,7 +23,7 @@ public final class LocalTrashManager: @unchecked Sendable {
         self.clock = clock
         self.idGenerator = idGenerator
         let resolved = volumeRoots.compactMap { url -> URL? in
-            guard let canonical = realURL(url) else { return nil }
+            guard let canonical = Self.realURL(url) else { return nil }
             return canonical
         }
         var seen = Set<String>()
@@ -376,6 +376,10 @@ public final class LocalTrashManager: @unchecked Sendable {
     }
 
     private func realURL(_ url: URL) -> URL? {
+        Self.realURL(url)
+    }
+
+    private static func realURL(_ url: URL) -> URL? {
         let path = url.path
         let realPath = (path as NSString).resolvingSymlinksInPath
         return URL(fileURLWithPath: realPath)

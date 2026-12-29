@@ -180,7 +180,7 @@ public struct ChaCha20Cipher {
                 nonceWords[i] = UInt32(nonceBytes[base]) | (UInt32(nonceBytes[base + 1]) << 8) | (UInt32(nonceBytes[base + 2]) << 16) | (UInt32(nonceBytes[base + 3]) << 24)
             }
         }
-        var state: [UInt32] = [
+        let state: [UInt32] = [
             0x61707865, 0x3320646E, 0x79622D32, 0x6B206574,
             keyWords[0], keyWords[1], keyWords[2], keyWords[3],
             keyWords[4], keyWords[5], keyWords[6], keyWords[7],
@@ -822,8 +822,6 @@ public final class NetworkSftpTransport: SftpTransport, @unchecked Sendable {
             conn.start(queue: queue)
         }
         // Banner exchange and SFTP subsystem setup
-        var bannerBuf = Data()
-        _ = bannerBuf
         let initFrame = SftpWireCodec.buildInitRequest(version: 3)
         try await sendRaw(initFrame)
         let versionFrame = try await readSftpFrame()

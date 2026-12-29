@@ -242,7 +242,9 @@ public struct AudioToneSpec: Equatable, Codable, Sendable, Identifiable {
             let envelope = min(1.0, t / 0.01) * min(1.0, max(0.0, (durationSeconds - t) / 0.02))
             let sample = sin(twoPiF * Double(i)) * envelope * 0.4
             let intVal = Int16(max(-32767, min(32767, sample * 32767.0)))
-            data.append(UInt16(bitPattern: intVal))
+            let bits = UInt16(bitPattern: intVal)
+            data.append(UInt8(bits & 0xFF))
+            data.append(UInt8((bits >> 8) & 0xFF))
         }
         return data
     }
